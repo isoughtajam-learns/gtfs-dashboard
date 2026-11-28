@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { Box, Checkbox, Dialog, IconButton, ListItemText, Menu, MenuItem, Typography } from "@mui/material";
+import { API_BASE } from "./apiBase";
 
 // Mirrors GET /service_alerts/{transit_system}'s response shape, per
 // https://github.com/isoughtajam-learns/gtfs-dashboard/issues/27#issuecomment-5614748618
@@ -321,7 +322,7 @@ export default function ServiceAlertsModal({ systemId, systemLabel, open, onClos
         let cancelled = false;
         setStatus({ kind: "loading" });
 
-        fetch(`/api/service_alerts/${systemId}`)
+        fetch(`${API_BASE}/service_alerts/${systemId}`)
             .then(async (res) => {
                 if (res.status === 404) {
                     if (!cancelled) setStatus({ kind: "unavailable" });

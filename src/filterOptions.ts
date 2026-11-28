@@ -3,6 +3,7 @@
 // only ever showed whatever happened to stream through recently - not every
 // line or stop a system actually has. These fetch the full picture from the
 // backend's new GET /lines and GET /stops endpoints.
+import { API_BASE } from "./apiBase";
 
 // Mirrors models.LineSummary in the gtfs-realtime repo - see that model's
 // own docstring for why trip_headsign rides alongside the route fields
@@ -16,7 +17,7 @@ export type LineSummary = {
 };
 
 export async function fetchAllLines(systemId: string): Promise<LineSummary[]> {
-    const res = await fetch(`/api/lines/${encodeURIComponent(systemId)}`);
+    const res = await fetch(`${API_BASE}/lines/${encodeURIComponent(systemId)}`);
     if (!res.ok) {
         throw new Error(`Failed to fetch lines: ${res.status}`);
     }
@@ -34,7 +35,7 @@ export async function fetchAllLines(systemId: string): Promise<LineSummary[]> {
 }
 
 export async function fetchAllStops(systemId: string): Promise<string[]> {
-    const res = await fetch(`/api/stops/${encodeURIComponent(systemId)}`);
+    const res = await fetch(`${API_BASE}/stops/${encodeURIComponent(systemId)}`);
     if (!res.ok) {
         throw new Error(`Failed to fetch stops: ${res.status}`);
     }
