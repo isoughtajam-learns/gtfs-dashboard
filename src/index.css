@@ -75,6 +75,12 @@
   flex-direction: column;
   box-sizing: border-box;
   font-family: "WU3 Segments Regular", sans-serif;
+  /* Keeps content clear of the iOS status bar / Dynamic Island and the home
+     indicator in the native app (see index.html's viewport-fit=cover) -
+     resolves to 0 anywhere without a safe-area inset, so this is a no-op on
+     the web build and other devices. */
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
   /* Safety net: no descendant (e.g. a header that doesn't quite fit a narrow
      screen) should ever be able to drag the whole page into horizontal
      scroll. Scrollable regions like the event table's TableContainer manage
