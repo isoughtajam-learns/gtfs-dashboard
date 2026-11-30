@@ -8,6 +8,7 @@ import AuthDialog from "./AuthDialog.tsx";
 import TransitSystemSelect from "./TransitSystemSelect.tsx";
 import type { TransitSystem } from "./transitSystems.ts";
 import { useAuth } from "./AuthContext.tsx";
+import { API_BASE } from "./apiBase";
 
 // No @mui/icons-material dependency in this project; three bars is all a hamburger needs.
 function MenuIcon() {
@@ -109,7 +110,7 @@ export default function Header({ systems, selectedSystemId, onSystemChange }: He
             return;
         }
         let cancelled = false;
-        fetch(`/api/service_alerts/${selectedSystemId}`)
+        fetch(`${API_BASE}/service_alerts/${selectedSystemId}`)
             .then(async (res) => {
                 if (!res.ok) {
                     if (!cancelled) setHasAlerts(false);

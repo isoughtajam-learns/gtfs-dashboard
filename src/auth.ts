@@ -1,10 +1,11 @@
 // Phase 4 (.claude/plans/development.md): typed fetch helpers for the
-// backend's /auth/* endpoints (gtfs-realtime's src/main.py). All relative
-// URLs through the existing /api proxy (see vite.config.ts), all with
-// credentials: "include" so the httponly session cookie the backend sets
-// rides along on every request, including cross-port local dev.
+// backend's /auth/* endpoints (gtfs-realtime's src/main.py). URLs go
+// through API_BASE (relative on web via the /api proxy, absolute on native
+// - see apiBase.ts), all with credentials: "include" so the httponly
+// session cookie the backend sets rides along on every request.
 
 import { HttpError, extractErrorDetail } from "./httpError.ts";
+import { API_BASE, CSRF_HEADERS } from "./apiBase";
 
 export type AuthUser = {
     email: string;
@@ -26,10 +27,10 @@ export async function signup(
     username: string,
     password: string,
 ): Promise<AuthUser> {
-    const res = await fetch("/api/auth/signup", {
+    const res = await fetch(`${API_BASE}/auth/signup`, {
         method: "POST",
         credentials: "include",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...CSRF_HEADERS },
         body: JSON.stringify({ email, username, password }),
     });
     return parseAuthResponse(res);
@@ -38,17 +39,21 @@ export async function signup(
 // Sign-in uses username, not email - see models.AppUser's own docstring
 // (gtfs-realtime repo) for why.
 export async function login(username: string, password: string): Promise<AuthUser> {
-    const res = await fetch("/api/auth/login", {
+    const res = await fetch(`${API_BASE}/auth/login`, {
         method: "POST",
         credentials: "include",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...CSRF_HEADERS },
         body: JSON.stringify({ username, password }),
     });
     return parseAuthResponse(res);
 }
 
 export async function logout(): Promise<void> {
-    const res = await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
+    const res = await fetch(`${API_BASE}/auth/logout`, {
+        method: "POST",
+        credentials: "include",
+        headers: CSRF_HEADERS,
+    });
     // fetch() only rejects on a network-level failure, never on a non-2xx
     // status - without this check a 5xx "succeeds" from this function's
     // point of view, and AuthContext's logout() would clear local auth
@@ -63,7 +68,7 @@ export async function logout(): Promise<void> {
 // the normal, expected state on first load for most visitors, not an
 // error worth logging.
 export async function fetchMe(): Promise<AuthUser | null> {
-    const res = await fetch("/api/auth/me", { credentials: "include" });
+    const res = await fetch(`${API_BASE}/auth/me`, { credentials: "include" });
     if (res.status === 401) return null;
     if (!res.ok) throw new Error(`Failed to fetch current user: ${res.status}`);
     return (await res.json()) as AuthUser;

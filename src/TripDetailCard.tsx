@@ -7,6 +7,7 @@ import TransferIndicators from "./TransferIndicators.tsx";
 import { hasTransfers } from "./transferUtils.ts";
 import { StarIcon } from "./icons.tsx";
 import type { IntraSystemTransfer } from "./TransferIndicators.tsx";
+import { API_BASE } from "./apiBase";
 
 // GTFS route_color / route_text_color are six hex digits with the '#' omitted, so a
 // raw feed value is not a valid CSS color. Falls back to theme tokens when absent.
@@ -227,7 +228,7 @@ export default function TripDetailCard({
         setError(null);
         setDetail(null);
 
-        fetch(`/api/trip_detail/${systemId}/${encodeURIComponent(tripId)}`)
+        fetch(`${API_BASE}/trip_detail/${systemId}/${encodeURIComponent(tripId)}`)
             .then(async (res) => {
                 if (!res.ok) {
                     // FastAPI's default HTTPException body is {"detail":

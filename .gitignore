@@ -29,6 +29,20 @@ playwright/.cache/
 *.sln
 *.sw?
 
+# Capacitor native projects (ios/, android/ themselves are committed - these
+# are their generated build artifacts, not the native project)
+ios/App/Pods/
+ios/App/build/
+ios/DerivedData/
+xcuserdata/
+*.xcuserstate
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+android/.idea/
+android/captures/
+
 # Terraform local state/cache - can contain secret ARNs and other
 # environment-specific data, never commit
 deployment/.terraform/

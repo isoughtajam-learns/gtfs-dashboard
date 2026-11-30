@@ -4,6 +4,7 @@
 // docstring for why).
 
 import { HttpError, extractErrorDetail } from "./httpError.ts";
+import { API_BASE, CSRF_HEADERS } from "./apiBase";
 
 export type SavedStation = {
     stop_name: string;
@@ -27,7 +28,7 @@ async function parse<T>(res: Response, emptyOn404 = false): Promise<T> {
 }
 
 export async function fetchSavedStations(systemId: string): Promise<SavedStation[]> {
-    const res = await fetch(`/api/saved_stations/${encodeURIComponent(systemId)}`, {
+    const res = await fetch(`${API_BASE}/saved_stations/${encodeURIComponent(systemId)}`, {
         credentials: "include",
     });
     if (res.status === 401) return [];
@@ -40,7 +41,7 @@ export async function fetchSavedStations(systemId: string): Promise<SavedStation
 }
 
 export async function fetchAllSavedStations(): Promise<SavedStation[]> {
-    const res = await fetch("/api/saved_stations", { credentials: "include" });
+    const res = await fetch(`${API_BASE}/saved_stations`, { credentials: "include" });
     if (res.status === 401) return [];
     return parse<SavedStation[]>(res);
 }
@@ -51,10 +52,10 @@ export async function saveStation(
     alertEnabled = true,
     alertLeadMinutes = 5,
 ): Promise<SavedStation> {
-    const res = await fetch(`/api/saved_stations/${encodeURIComponent(systemId)}`, {
+    const res = await fetch(`${API_BASE}/saved_stations/${encodeURIComponent(systemId)}`, {
         method: "POST",
         credentials: "include",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...CSRF_HEADERS },
         body: JSON.stringify({
             stop_name: stopName,
             alert_enabled: alertEnabled,
@@ -70,11 +71,11 @@ export async function updateSavedStation(
     patch: { alert_enabled?: boolean; alert_lead_minutes?: number },
 ): Promise<SavedStation> {
     const res = await fetch(
-        `/api/saved_stations/${encodeURIComponent(systemId)}?stop_name=${encodeURIComponent(stopName)}`,
+        `${API_BASE}/saved_stations/${encodeURIComponent(systemId)}?stop_name=${encodeURIComponent(stopName)}`,
         {
             method: "PATCH",
             credentials: "include",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", ...CSRF_HEADERS },
             body: JSON.stringify(patch),
         },
     );
@@ -83,8 +84,8 @@ export async function updateSavedStation(
 
 export async function unsaveStation(systemId: string, stopName: string): Promise<void> {
     const res = await fetch(
-        `/api/saved_stations/${encodeURIComponent(systemId)}?stop_name=${encodeURIComponent(stopName)}`,
-        { method: "DELETE", credentials: "include" },
+        `${API_BASE}/saved_stations/${encodeURIComponent(systemId)}?stop_name=${encodeURIComponent(stopName)}`,
+        { method: "DELETE", credentials: "include", headers: CSRF_HEADERS },
     );
     if (!res.ok && res.status !== 404) {
         throw new SavedStationsError(`Failed to remove saved station: ${res.status}`, res.status);

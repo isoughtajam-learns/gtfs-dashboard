@@ -3,7 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/favicon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- viewport-fit=cover lets the page extend under the iOS status bar /
+         home indicator (needed for the Capacitor app, since its WKWebView
+         has no browser chrome of its own to inset for) rather than leaving
+         a hardcoded gap; the env(safe-area-inset-*) padding in index.css is
+         what keeps content clear of those areas instead. No-op outside a
+         notch/Dynamic Island device and in ordinary mobile Safari. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>IRL Transit</title>
     <meta name="description" content="Every train, right now. Live GTFS trip updates across multiple transit agencies." />
 

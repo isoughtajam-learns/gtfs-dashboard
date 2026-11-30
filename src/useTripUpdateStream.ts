@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { OperatingHoursStatus, StreamedUpdate, TripUpdate } from "./tripUpdate.ts";
+import { API_BASE } from "./apiBase";
 
 // The server names every event, so `onmessage` (unnamed events only) never fires.
 const EVENT_NAME = "trip_update";
@@ -61,9 +62,14 @@ export function useTripUpdateStream(systemId: string): TripUpdateStream {
         // connection/first-poll latency - see the `settled` state comment above.
         const settleTimer = setTimeout(() => setSettled(true), 35_000);
 
-        // Relative so it resolves against whatever host serves the app: nginx proxies
-        // /api/ in the container, Vite's dev server proxies it locally.
-        const streamUrl = `/api/trip_updates/${systemId}`;
+        // API_BASE is relative on web (nginx/Vite proxy /api), absolute on
+        // native (the WebView's own origin isn't the backend's). This
+        // endpoint is unauthenticated server-side today, so no
+        // withCredentials is needed here - if trip_updates ever gains auth,
+        // a native cross-origin EventSource would need
+        // `new EventSource(streamUrl, { withCredentials: true })` to send
+        // the session cookie at all.
+        const streamUrl = `${API_BASE}/trip_updates/${systemId}`;
 
         const connect = () => {
             eventSource = new EventSource(streamUrl);

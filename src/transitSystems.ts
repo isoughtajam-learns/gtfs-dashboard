@@ -1,3 +1,5 @@
+import { API_BASE } from "./apiBase";
+
 // `id` is the path segment the backend expects at /api/trip_updates/{id};
 // `label` is what the dropdown shows.
 export type TransitSystem = {
@@ -13,7 +15,7 @@ function toLabel(id: string): string {
 }
 
 export async function fetchTransitSystems(): Promise<TransitSystem[]> {
-    const res = await fetch("/api/transit_systems");
+    const res = await fetch(`${API_BASE}/transit_systems`);
     if (!res.ok) {
         throw new Error(`Failed to fetch transit systems: ${res.status}`);
     }
