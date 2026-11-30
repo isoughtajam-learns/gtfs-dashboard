@@ -8,17 +8,6 @@ const config: CapacitorConfig = {
   // sync` time rather than loaded from a remote server. See src/apiBase.ts
   // for how the app still reaches the real API despite the WebView's
   // bundled-asset origin not being the backend's origin.
-  server: {
-    // Default ('capacitor') serves bundled content from capacitor://localhost,
-    // a non-https custom scheme - WebKit doesn't reliably treat that as a
-    // secure context, so the SameSite=None;Secure session cookie from login
-    // wasn't being persisted/resent on later cross-origin API calls (saving
-    // a station came back 401 even right after a successful login). 'https'
-    // serves the same bundled content from https://localhost instead, which
-    // WebKit does treat as secure. Must match CORS_EXTRA_ORIGINS in the
-    // backend's .env.prod.
-    iosScheme: "https",
-  },
   plugins: {
     Keyboard: {
       // Default ('native') has WKWebView resize the viewport itself when
@@ -28,6 +17,23 @@ const config: CapacitorConfig = {
       // (e.g. navigating) forces a relayout. 'none' leaves the viewport
       // alone; the keyboard just overlays the bottom of the screen.
       resize: "none",
+    },
+    // Tried server.iosScheme: 'https' first, on the theory that WKWebView
+    // wouldn't treat a capacitor:// page as secure enough to persist the
+    // SameSite=None;Secure session cookie (saving a station came back 401
+    // right after a successful login). Verified empirically (reading the
+    // installed app's cookie store directly off the simulator's data
+    // container) that iosScheme didn't fix this - no session cookie was
+    // ever written at all, with or without it. CapacitorHttp routes fetch/
+    // XHR through native URLSession instead of WKWebView's own networking
+    // stack, which isn't subject to WebKit's CORS/cookie secure-context
+    // rules in the first place - this is Capacitor's documented fix for
+    // exactly this class of cross-origin cookie-auth problem in native
+    // apps. Doesn't cover EventSource (useTripUpdateStream.ts's live feed),
+    // which WKWebView still handles directly - fine, since that endpoint
+    // doesn't need auth.
+    CapacitorHttp: {
+      enabled: true,
     },
   },
 };
